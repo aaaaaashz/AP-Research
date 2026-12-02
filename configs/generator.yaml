@@ -1,80 +1,90 @@
-# Baseline ODE parameters per serum condition.
-# All values are placeholders (null) until fitted to the digitised Naciri et al. (2008)
-# CHO curves (Fig 3b DO, Fig 4b pH). Per-culture values are drawn log-normally
-# around these baselines with the CV set in base.yaml.
+# ODE parameters per serum condition.
 #
-# Model (own Monod-type assembly):
-#   dX/dt = mu_max * lambda(t) * S/(K_S+S) * X - k_d * K_D/(K_D+S) * X
-#   lambda(t) = 1 / (1 + exp(-(t - t_lag)/tau))
-#   dS/dt = -q_S * S/(K_S+S) * X
-#   dL/dt = Y_LS * q_S * S/(K_S+S) * X - q_L * 1(S < S_shift) * L/(K_L+L) * X
-#   dC/dt = kLa * (C_star - C) - q_O2 * X
-#   pH(t) = pH0 - (L(t) - L0)/beta
-#   DO (% air sat) = 100 * C / C_star
+# PROVISIONAL. These values come from a least-squares fit to points EYEBALLED off
+# Naciri et al. (2008) CHO Figs 1b (cells), 3b (DO), 4b (pH), plus pH at 96 h from
+# the text. Replace them by refitting to WebPlotDigitizer curves before Level 1.
+# Fit quality (RMS residual / signal range, all three signals): 5% 0.13,
+# 2.5% 0.11, 1% 0.10, 0% 0.12. DO is the weakest (0.11-0.19); the model does
+# not reproduce the sharp DO rise after ~140 h or the bump at ~75 h.
 #
-# OPEN ISSUES (see README):
-#   - Naciri CHO DO starts near 78-80 %, not 100 %: C0 (and possibly the
-#     equilibrium reading) should be fitted rather than assumed at saturation.
-#   - The late DO jump (~140-168 h) is likely impossible with constant q_O2;
-#     o2_uptake may need to become substrate-limited.
+# Model: see src/apres/simulate.py. Units:
+#   X cells/mL, S and L mM, C fraction of air saturation, time h
+#   q_S, q_L: mM*mL/(cell*h)   q_O2: (fraction air sat)*mL/(cell*h)
 
-o2_uptake: constant   # TODO decide: constant | substrate_limited
+# O2 uptake per cell does not depend on glucose (original spec). Making it
+# glucose-dependent was tried and fit the eyeballed DO points no better.
 
-units:
-  X: cells/mL
-  S: mM glucose
-  L: mM lactate
-  C: fraction of saturation (C / C_star)
-  time: h
+solver:
+  method: LSODA       # scipy.integrate.solve_ivp; handles the lactate-switch discontinuity well
+  rtol: 1.0e-6
+  atol: 1.0e-9
 
-# Every condition below must define each of these.
-parameter_names:
-  - mu_max     # 1/h
-  - K_S        # mM
-  - k_d        # 1/h
-  - K_D        # mM
-  - t_lag      # h
-  - tau        # h
-  - q_S        # mmol/(cell*h)
-  - Y_LS       # mol lactate / mol glucose
-  - q_L        # mmol/(cell*h)
-  - S_shift    # mM
-  - K_L        # mM
-  - kLa        # 1/h
-  - C_star     # relative (1.0 = saturation)
-  - q_O2       # relative/(cell*h)
-  - pH0        # pH units
-  - L0         # mM
-  - beta       # mM per pH unit
-  - S0         # mM
-  - C0         # relative
+# Parameters drawn log-normally (20% CV, mean-preserving) for each culture.
+# NOT varied: initial conditions (S0, L0, C0), pH0, and C_star (air-saturation
+# equilibrium of the plate, fixed by physics). A 20% CV on pH0 would be ±1.4 pH units.
+varied_parameters: [mu_max, K_S, k_d, K_D, t_lag, tau, q_S, Y_LS, q_L, S_shift,
+                    K_L, kLa, q_O2, K_O, beta]
 
+# Same plate and medium for every condition, so these are shared.
+# Fixed (not fitted): K_S, K_D, tau, S_shift, K_L, S0 (DMEM/F12 glucose 17.5 mM),
+# L0, pH0 (Fig 4b start), beta (assumed).
+# Fitted jointly across conditions: kLa, C_star, Y_LS, K_O.
+shared: &shared
+  K_S: 1.0          # mM
+  K_D: 0.5          # mM
+  tau: 5.0          # h
+  S_shift: 2.0      # mM
+  K_L: 2.0          # mM
+  S0: 17.5          # mM
+  L0: 0.0           # mM
+  pH0: 7.08
+  beta: 25.0        # mM lactate per pH unit (assumed)
+  kLa: 0.258        # 1/h
+  C_star: 0.998
+  Y_LS: 1.16        # mol lactate / mol glucose
+  K_O: 0.264        # fraction of air saturation
+
+# Fitted per condition: mu_max, t_lag, k_d, q_S, q_L, q_O2. C0 read off Fig 3b at t = 0.
 conditions:
-  "5%":   &placeholder
-    mu_max: null
-    K_S: null
-    k_d: null
-    K_D: null
-    t_lag: null
-    tau: null
-    q_S: null
-    Y_LS: null
-    q_L: null
-    S_shift: null
-    K_L: null
-    kLa: null
-    C_star: null
-    q_O2: null
-    pH0: null
-    L0: null
-    beta: null
-    S0: null
-    C0: null
-  "2.5%": *placeholder
-  "1%":   *placeholder
-  "0%":   *placeholder
+  "5%":
+    <<: *shared
+    mu_max: 0.0185    # 1/h
+    t_lag: 4.77       # h
+    k_d: 0.0147       # 1/h
+    q_S: 3.43e-7
+    q_L: 8.03e-8
+    q_O2: 9.89e-7
+    C0: 0.77
+  "2.5%":
+    <<: *shared
+    mu_max: 0.0178
+    t_lag: 17.0
+    k_d: 0.0278
+    q_S: 4.84e-7
+    q_L: 1.12e-7
+    q_O2: 1.22e-6
+    C0: 0.76
+  "1%":
+    <<: *shared
+    mu_max: 0.0117
+    t_lag: 20.5
+    k_d: 0.0467
+    q_S: 4.96e-7
+    q_L: 1.95e-7
+    q_O2: 1.26e-6
+    C0: 0.76
+  "0%":
+    <<: *shared
+    mu_max: 0.0151
+    t_lag: 20.2
+    k_d: 0.224        # high: the model's only way to mimic the early cell loss at 0%
+    q_S: 3.82e-7
+    q_L: 1.93e-6
+    q_O2: 6.95e-7
+    C0: 0.80
 
-# Published checkpoints for the fit checks (Naciri et al. 2008, p. 249)
+# Published checkpoints (Naciri et al. 2008, p. 249)
 reference_checks:
   pH_at_96h: {"5%": 6.48, "2.5%": 6.48, "1%": 6.57, "0%": 6.75}
-  do_drop_fraction_within_24h: 0.5   # "on average 50% reduction ... within the first 24 h"
+  pH_at_96h_tolerance: [6.48, 6.75]   # your fit check: pH 6.48-6.75 at 96 h
+  do_drop_fraction_within_24h: 0.5    # "on average 50% reduction ... within the first 24 h"

@@ -1,6 +1,6 @@
 # Multi-Signal Metabolic State Classification on Edge Hardware
 
-AP Research project (solo, fully computational).
+AP Research project (fully computational).
 
 **Research question.** To what extent does combining pH, dissolved oxygen (DO) and
 lactate improve classification of mammalian cell metabolic states compared with any

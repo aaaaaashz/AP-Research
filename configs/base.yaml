@@ -1,6 +1,5 @@
 # Simulation settings and class boundaries.
 # ODE parameters per serum condition are in configs/generator.yaml.
-# Values marked TODO still need confirming.
 
 # ---------------------------------------------------------------- Simulation settings
 simulation:
@@ -11,7 +10,10 @@ simulation:
   cultures_per_condition: 60            # 240 cultures per seed
   variability:
     distribution: lognormal
-    cv: 0.20                            # every parameter, around its baseline
+    cv: 0.20                            # default for every varied parameter
+    cv_overrides:                       # narrower: 20% here gave pH down to ~5.85
+      beta: 0.05                        # medium buffer capacity; same medium in every well
+      Y_LS: 0.05                        # lactate yield; its effect is studied in the Y_LS scenarios
   noise_sd:
     pH: 0.01
     DO: 1.0                             # % air saturation
@@ -20,6 +22,7 @@ simulation:
     type: linear
     expected_abs_drift_over_run_x_noise_sd: 2.0
   lactate_cap_g_per_l: 4.0              # Morrissey et al. (2026); ~44 mM
+  lactate_molar_mass_g_per_mol: 90.08
 
 # ---------------------------------------------------------------- Class boundaries
 # Labels come from the simulated viable cell density X, which models never see:
@@ -35,3 +38,11 @@ classes:
   #   exponential       : then   -> mu_net falls below low * max
   #   stationary_death  : remaining points
   mapping: TODO
+
+# ---------------------------------------------------------------- Split
+# Whole cultures go to one split only (no culture appears in two splits).
+# Stratified: each serum condition is split 42/9/9, giving 168/36/36 overall (70/15/15).
+split:
+  unit: culture
+  stratify_by: serum_condition
+  counts: {train: 168, val: 36, test: 36}
