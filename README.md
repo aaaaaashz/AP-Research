@@ -8,10 +8,10 @@ single signal, and does that advantage survive INT8 compression on a Raspberry P
 
 ## Current stage (due Nov 25, 2026)
 
-- [ ] Set up VS Code and GitHub repository
-- [ ] Install TensorFlow and SciPy
-- [ ] Confirm parameters and class boundaries (`configs/`)
-- [ ] Start simulating
+- [x] Set up VS Code and GitHub repository
+- [x] Install TensorFlow and SciPy
+- [x] Confirm parameters and class boundaries (`configs/`)
+- [x] Start simulating
 
 ## Layout
 
