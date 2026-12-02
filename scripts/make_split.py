@@ -1,5 +1,4 @@
-# Splits one seed's cultures into train / val / test (run simulate.py first).
-#
+# Splits one seed's cultures into train/val/test (run simulate.py first)
 #   python scripts/make_split.py            (seed 0)
 #   python scripts/make_split.py --seed 3
 #
@@ -33,7 +32,7 @@ split = split_cultures(data["condition"], base["split"]["counts"], args.seed)
 with open(folder / "split.json", "w") as f:
     json.dump(split, f, indent=1)
 
-# summary table: how many cultures of each condition, and share of each phase
+# summary table of how many cultures of each condition, and share of each phase
 rows = []
 for name, cultures in split.items():
     row = {"split": name, "cultures": len(cultures)}

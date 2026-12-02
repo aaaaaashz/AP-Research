@@ -26,7 +26,7 @@ simulation:
 
 # ---------------------------------------------------------------- Class boundaries
 # Labels come from the simulated viable cell density X, which models never see:
-#   mu_net(t) = (1/X) dX/dt
+#   mu_net(t) = (1/X)  dX/dt
 # Thresholds are fractions of the culture's maximum mu_net.
 classes:
   names: [early_growth, exponential, stationary_death]

@@ -23,7 +23,7 @@ COLORS = {"5%": "purple", "2.5%": "green", "1%": "deepskyblue", "0%": "red"}
 parser = argparse.ArgumentParser()
 parser.add_argument("--seed", type=int, default=0)
 args = parser.parse_args()
-sys.stdout.reconfigure(encoding="utf-8")   # the folder name has Chinese characters
+sys.stdout.reconfigure(encoding="utf-8")
 
 base, gen = load_configs()
 settings = base["simulation"]

@@ -6,6 +6,7 @@
 # Fit quality (RMS residual / signal range, all three signals): 5% 0.13,
 # 2.5% 0.11, 1% 0.10, 0% 0.12. DO is the weakest (0.11-0.19); the model does
 # not reproduce the sharp DO rise after ~140 h or the bump at ~75 h.
+# Still need to double check all values being used!!!!
 #
 # Model: see src/apres/simulate.py. Units:
 #   X cells/mL, S and L mM, C fraction of air saturation, time h

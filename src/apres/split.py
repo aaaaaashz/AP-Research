@@ -1,4 +1,4 @@
-# Splits cultures into train / validation / test.
+# Splits cultures into train/validation/test.
 # A whole culture always goes into one split, so the models are tested on
 # cultures they never saw while training. Each serum condition is split
 # separately so every split has the same mix of conditions.
@@ -10,7 +10,6 @@ def split_cultures(condition, counts, seed):
     # condition: serum condition number of each culture, e.g. [0,0,...,3,3]
     # counts: e.g. {"train": 168, "val": 36, "test": 36}
 
-    # separate random numbers from the simulation, but still set by the same seed
     rng = np.random.default_rng([seed, 1])
 
     n_conditions = len(np.unique(condition))
@@ -18,7 +17,7 @@ def split_cultures(condition, counts, seed):
 
     split = {"train": [], "val": [], "test": []}
     for c in np.unique(condition):
-        cultures = rng.permutation(np.where(condition == c)[0])   # shuffle this condition's cultures
+        cultures = rng.permutation(np.where(condition == c)[0])
         n_train = per_condition["train"]
         n_val = per_condition["val"]
         split["train"] += list(cultures[:n_train])

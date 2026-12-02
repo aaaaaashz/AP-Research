@@ -1,4 +1,4 @@
-# Simulates cell cultures: pH, dissolved oxygen (DO) and lactate over 168 h,
+# Simulates cell cultures: pH, dissolved oxygen (DO) and lactate over 168 h
 # plus the growth-phase label at every time point.
 #
 # Variables:
