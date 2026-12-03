@@ -13,6 +13,18 @@ single signal, and does that advantage survive INT8 compression on a Raspberry P
 - [x] Confirm parameters and class boundaries (`configs/`)
 - [x] Start simulating
 
+## What is does computation wise:
+
+- Cell culture simulator built, producing pH, dissolved oxygen and lactate
+- Provisional parameters set for all 4 serum conditions
+- 240 cultures simulated for seed 0, with growth phases labelled
+- Cultures split into 168 train / 36 validation / 36 test
+- Two figures made: baseline curves and example cultures
+
+## Immediate next steps:
+- [ ] Digitize Naciri Figs 1b, 3b and 4b in WebPlotDigitizer. Start here, since current parameters are based on eyeballed points.
+- [ ] Refit the simulation parameters to those curves and update generator.yaml.
+
 ## TODOS (by Winter break)
 
 - [x] Install TensorFlow
@@ -26,14 +38,16 @@ single signal, and does that advantage survive INT8 compression on a Raspberry P
 - [ ] Update methods section, will be using 240 instead of 300 cultures.
 
 
+
+
 ## Layout
 
 ```
 configs/
   base.yaml          simulation settings + class boundaries
-  generator.yaml     ODE parameters per serum condition (placeholders until fitted)
+  generator.yaml     ODE parameters per serum condition
   scenarios/         (later)
-data/raw/naciri2008/ digitised reference curves
+data/raw/naciri2008/ digitized reference curves
 scripts/check_env.py checks the TensorFlow / SciPy install
 src/apres/           (later)
 tests/               (later)
@@ -53,8 +67,8 @@ python scripts/check_env.py
 ## Still to confirm
 
 - Class boundary mapping for the 0.3 / 0.7 thresholds (methods draft Table 3).
-- ODE parameters per serum condition (fit to digitised Naciri 2008 Figs 3b, 4b).
-- The parameters are eyeballed, not digitised.
+- ODE parameters per serum condition (fit to digitized Naciri 2008 Figs 3b, 4b).
+- The parameters are eyeballed, not digitized.
 - β and Y_LS vary 5%, not 20% as in your plan.
 - that only seed 0 has been generated so far.
 
